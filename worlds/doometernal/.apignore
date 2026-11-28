@@ -2,3 +2,5 @@
 test/
 sync_version.py
 ruff.toml
+.gitattributes
+.ruff_cache/
