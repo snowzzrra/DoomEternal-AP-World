@@ -681,6 +681,9 @@ class _SemanticPoolBuilder:
             self.baseline[WEAPON_UPGRADE_POINTS_NAME] = max(
                 self.baseline[WEAPON_UPGRADE_POINTS_NAME], self.goal_bundles
             )
+        self._add_pool_progression_to_baseline()
+
+    def _add_pool_progression_to_baseline(self):
         for name in list(self.base_pool) + list(self.optional_caps):
             qty = self.base_pool.get(name, 0)
             if qty <= 0 or not _item_is_progression(name) or name in COMBAT_BASELINE_NAMES:
