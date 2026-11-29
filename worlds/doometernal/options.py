@@ -451,7 +451,7 @@ class EnemyPreset(_ExactLabelChoice):
     Sentinel Training: Light combat with a gradual increase in difficulty.
     Slayer's Path: A balanced mix that gets tougher as you progress.
     Hell's Vanguard: Harder fights with more heavy enemies.
-    Icon's Wrath: Very hard fights with strong enemies and more special enemies together.
+    Icon of Wrath: Very hard fights with strong enemies and more special enemies together.
     Gore Nest: Swarms of weaker enemies.
     Gladiator's Gauntlet: Smaller groups of tougher enemies.
     Cultist Chaos: A wide mix of enemy types and stats.
@@ -477,7 +477,7 @@ class EnemyPreset(_ExactLabelChoice):
         option_sentinel_training: "Sentinel Training — Light",
         option_slayers_path: "Slayer’s Path — Balanced",
         option_hells_vanguard: "Hell’s Vanguard — Intense",
-        option_icons_wrath: "Icon’s Wrath — Extreme",
+        option_icons_wrath: "Icon of Wrath — Extreme",
         option_gore_nest: "Gore Nest — Swarm",
         option_gladiators_gauntlet: "Gladiator’s Gauntlet — Elite",
         option_cultist_chaos: "Cultist Chaos — Chaotic",
