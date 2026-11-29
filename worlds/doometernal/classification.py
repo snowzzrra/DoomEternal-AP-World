@@ -194,6 +194,10 @@ class _ProgressionClassifier:
             player=self.player,
             slack=READINESS_PLACEMENT_SLACK,
         )
+        if not self.selection.satisfied:
+            raise OptionError(
+                player_text("apworld.errors", "override_readiness", deficit=format(self.selection.final_deficit, "g"))
+            )
         for step in self.selection.steps:
             item_list = self.useful_items.get(step.item_name)
             if not item_list:

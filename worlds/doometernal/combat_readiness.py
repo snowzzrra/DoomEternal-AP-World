@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from .combat_rating import NORMAL_RUNE_NAMES, evaluate_player_loadout_cr
+from .combat_rating import MOD_HOST, NORMAL_RUNE_NAMES, WEAPON_NAMES, evaluate_player_loadout_cr
 from .generated_content import MASTER_LEVEL_COMBAT_PROFILES
 from .logic import dash_available, sentinel_hammer_available
 from .planner import ITEM_DEPENDENCIES, STAGE_BY_ID, FastState
@@ -87,7 +87,11 @@ TRAVERSAL_DASH_STAGES = (
     | MASTER_LEVEL_COMBAT_PROFILES.keys()
 )
 HOOK_TRAVERSAL_STAGES = frozenset({"e5m1_spear", "e5m2_earth", "e5m3_hell", "ml_e5m1_spear"})
+HOOK_EDGE_STAGES = frozenset({"e5m2_earth"})
 ENDURANCE_STAGES = TRAVERSAL_DASH_STAGES | {"e3m1_slayer"}
+CAPACITY_UPGRADES = ("Progressive Health Upgrade", "Progressive Armor Upgrade", "Progressive Ammo Upgrade")
+# rows follow logic difficulty and count weapons, usable mods, health, armor and ammo
+MASTER_LEVEL_PREPARATION = ((4, 1, 1, 1, 1), (5, 2, 2, 2, 1), (6, 3, 3, 3, 2))
 
 
 SPIRIT_BREAKPOINTS: dict[tuple[str, str], str] = {
@@ -195,7 +199,10 @@ def get_mission_cr_range(stage_id, world, *, opening=False):
     if not profile.get("waves"):
         value = get_mission_base_cr(stage_id, world)
         return value, value
-    return _profile_cr_range(stage_id, profile, opening)
+    low, high = _profile_cr_range(stage_id, profile, opening)
+    if stage_id in MASTER_LEVEL_COMBAT_PROFILES and not opening:
+        return low, max(high, 90)
+    return low, high
 
 
 def get_mission_effort_per_check(stage_id, world):
@@ -372,7 +379,8 @@ def _equipment_requirements(state, player, stage_id, world, context, sw):
     randomize_dash = bool(getattr(getattr(options, "randomize_dash", None), "value", 0))
     if stage_id in TRAVERSAL_DASH_STAGES and not dash_available(state, player, randomize_dash=randomize_dash):
         missing.append("Dash")
-    if stage_id in HOOK_TRAVERSAL_STAGES and context != "opening":
+    # Reclaimed Earth only needs the hook after City Entrance; that region edge carries the requirement
+    if stage_id in HOOK_TRAVERSAL_STAGES - HOOK_EDGE_STAGES and context != "opening":
         missing.extend(name for name in ("Super Shotgun", "Meat Hook") if not state.has(name, player))
     missing.extend(_ammo_requirements(state, player, stage_id, world, options, sw))
     return missing
@@ -423,7 +431,7 @@ def evaluate_mission_readiness(
     missing = _equipment_requirements(state, player, stage_id, world, context, sw)
     missing.extend(_armor_requirements(state, player, stage_id, world, diff))
     preparation_deficit = float(len(missing))
-    preparation_deficit += _endurance_preparation_deficit(state, player, stage_id, world, context)
+    preparation_deficit += _endurance_preparation_deficit(state, player, stage_id, world, context, diff)
     ready = deficit <= allowance and preparation_deficit <= 0
 
     return ReadinessResult(
@@ -572,12 +580,21 @@ def _mission_counter_penalty(state, player, stage_id, world, context, sw):
     return soft_penalty, reason
 
 
-def _endurance_preparation_deficit(state, player, stage_id, world, context):
+def _master_level_preparation_deficit(state, player, difficulty):
+    weapons = sum(state.has(name, player) for name in WEAPON_NAMES)
+    mods = sum(state.has(mod, player) and state.has(host, player) for mod, host in MOD_HOST.items())
+    owned = (weapons, mods, *(state.count(name, player) for name in CAPACITY_UPGRADES))
+    required = MASTER_LEVEL_PREPARATION[difficulty]
+    return sum(max(0, need - count) for need, count in zip(required, owned, strict=True))
+
+
+def _endurance_preparation_deficit(state, player, stage_id, world, context, difficulty):
     preparation_deficit = 0.0
+    if stage_id in MASTER_LEVEL_COMBAT_PROFILES:
+        preparation_deficit += _master_level_preparation_deficit(state, player, difficulty)
     enemies = getattr(world, "enemies", {})
     if stage_id in ENDURANCE_STAGES and context != "opening" and not enemies.get("balance_preset"):
-        capacities = ("Progressive Health Upgrade", "Progressive Armor Upgrade", "Progressive Ammo Upgrade")
-        preparation_deficit += sum(not state.has(name, player) for name in capacities)
+        preparation_deficit += sum(not state.has(name, player) for name in CAPACITY_UPGRADES)
         preparation_deficit += not any(state.has(name, player) for name in NORMAL_RUNE_NAMES)
         categories = evaluate_player_loadout_cr(state, player, world).categories
         preparation_deficit += sum(

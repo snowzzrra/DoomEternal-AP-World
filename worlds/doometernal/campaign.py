@@ -16,6 +16,7 @@ from .combat_rating import (
 )
 from .combat_readiness import (
     ENDURANCE_STAGES,
+    HOOK_EDGE_STAGES,
     MISSION_BASE_CR,
     SPIRIT_BREAKPOINTS,
     ReadinessTarget,
@@ -781,12 +782,18 @@ class _CampaignPlanner:
             tied_candidates = [stage for stage in tied_candidates if checks[stage] >= minimum]
         return tied_candidates
 
+    def _opening_reachable_without_hook(self, stage_id):
+        # most of Reclaimed Earth sits behind the Meat Hook, so it only opens a campaign that starts with it
+        return stage_id not in HOOK_EDGE_STAGES or all(
+            self.start_inventory[name] for name in ("Super Shotgun", "Meat Hook"))
+
     def _start_candidates(self):
         return {
             s_id: self.evaluate_start_stage(s_id)
             for s_id in self.ordinary
             if STAGE_BY_ID[s_id]["kind"] == "mission"
             and (not self.use_opening or self.start_inventory or s_id in OPENING_REGIONS)
+            and self._opening_reachable_without_hook(s_id)
             and (
                 self.candidate is None
                 or not self.candidate.get("opening_stage")
