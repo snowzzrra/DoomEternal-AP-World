@@ -944,14 +944,15 @@ class MasteryRequirements(_ExactLabelChoice):
 class LogicDifficulty(_ExactLabelChoice):
     """Choose how much equipment Archipelago expects you to have before a fight.
 
-    Relaxed: Let you attempt fights with less equipment.
+    Relaxed: Wait for a stronger set of weapons and upgrades before expecting you to clear a fight.
     Standard: Expect a balanced set of weapons and upgrades.
-    Expert: Wait for a stronger set of weapons and upgrades before expecting you to clear a fight."""
+    Expert: Let you attempt fights with less equipment."""
 
     display_name = "Logic Difficulty"
-    option_relaxed = 0
+    # the value orders how little equipment logic expects; expert expects the least
+    option_expert = 0
     option_standard = 1
-    option_expert = 2
+    option_relaxed = 2
     default = option_standard
     labels = {option_relaxed: "Relaxed", option_standard: "Standard", option_expert: "Expert"}
 
