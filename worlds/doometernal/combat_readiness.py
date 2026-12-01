@@ -90,6 +90,12 @@ HOOK_TRAVERSAL_STAGES = frozenset({"e5m1_spear", "e5m2_earth", "e5m3_hell", "ml_
 HOOK_EDGE_STAGES = frozenset({"e5m2_earth"})
 ENDURANCE_STAGES = TRAVERSAL_DASH_STAGES | {"e3m1_slayer"}
 CAPACITY_UPGRADES = ("Progressive Health Upgrade", "Progressive Armor Upgrade", "Progressive Ammo Upgrade")
+MASTER_LEVEL_PREPARATION_CR = 90
+MASTER_LEVEL_CR_FLOORS = {
+    "ml_e1m3_cult": MISSION_BASE_CR["e3m4_boss"],
+    "ml_e2m2_base": MISSION_BASE_CR["e3m4_boss"],
+    "ml_e5m1_spear": MISSION_BASE_CR["e4m3_mcity"],
+}
 # rows follow logic difficulty and count weapons, usable mods, health, armor and ammo
 MASTER_LEVEL_PREPARATION = ((4, 1, 1, 1, 1), (5, 2, 2, 2, 1), (6, 3, 3, 3, 2))
 
@@ -201,7 +207,7 @@ def get_mission_cr_range(stage_id, world, *, opening=False):
         return value, value
     low, high = _profile_cr_range(stage_id, profile, opening)
     if stage_id in MASTER_LEVEL_COMBAT_PROFILES and not opening:
-        return low, max(high, 90)
+        return low, max(high, MASTER_LEVEL_CR_FLOORS.get(stage_id, MASTER_LEVEL_PREPARATION_CR))
     return low, high
 
 
@@ -415,9 +421,8 @@ def evaluate_mission_readiness(
     allowance = get_skill_allowance(diff, campaign_difficulty)
     if stage_id == DARK_LORD_STAGE_ID and context == "base":
         context = "darklord"
-    base_cr = get_mission_base_cr(stage_id, world)
-    if context == "opening":
-        base_cr = get_mission_cr_range(stage_id, world, opening=True)[1]
+    mission_cr = get_mission_base_cr(stage_id, world)
+    base_cr = get_mission_cr_range(stage_id, world, opening=True)[1] if context == "opening" else mission_cr
     native_chainsaw = _native_chainsaw_before_combat(stage_id, world)
     if player_cr is None or native_chainsaw:
         cr_result = evaluate_player_loadout_cr(state, player, world, native_chainsaw=native_chainsaw)
@@ -431,7 +436,7 @@ def evaluate_mission_readiness(
     missing = _equipment_requirements(state, player, stage_id, world, context, sw)
     missing.extend(_armor_requirements(state, player, stage_id, world, diff))
     preparation_deficit = float(len(missing))
-    preparation_deficit += _endurance_preparation_deficit(state, player, stage_id, world, context, diff)
+    preparation_deficit += _endurance_preparation_deficit(state, player, stage_id, world, context, diff, mission_cr)
     ready = deficit <= allowance and preparation_deficit <= 0
 
     return ReadinessResult(
@@ -588,9 +593,9 @@ def _master_level_preparation_deficit(state, player, difficulty):
     return sum(max(0, need - count) for need, count in zip(required, owned, strict=True))
 
 
-def _endurance_preparation_deficit(state, player, stage_id, world, context, difficulty):
+def _endurance_preparation_deficit(state, player, stage_id, world, context, difficulty, mission_cr):
     preparation_deficit = 0.0
-    if stage_id in MASTER_LEVEL_COMBAT_PROFILES:
+    if stage_id in MASTER_LEVEL_COMBAT_PROFILES and mission_cr >= MASTER_LEVEL_PREPARATION_CR:
         preparation_deficit += _master_level_preparation_deficit(state, player, difficulty)
     enemies = getattr(world, "enemies", {})
     if stage_id in ENDURANCE_STAGES and context != "opening" and not enemies.get("balance_preset"):
