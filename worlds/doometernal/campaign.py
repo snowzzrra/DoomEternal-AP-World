@@ -497,7 +497,7 @@ class _CampaignPlanner:
     def _access_items(self):
         self.semantic_counts = dict(self.semantic_pool.counts_view())
         self.semantic_placement_counts = dict(self.semantic_pool.placement_view())
-        self.access.extend(self.masters)
+        self.access.extend(stage for stage in self.masters if stage not in self.access)
         for stage in self.access:
             access_name = STAGE_BY_ID[stage]["name"] + " Access"
             self.semantic_counts[access_name] = self.semantic_counts.get(access_name, 0) + 1
