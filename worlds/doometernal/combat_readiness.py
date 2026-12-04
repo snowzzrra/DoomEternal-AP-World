@@ -395,7 +395,7 @@ def _equipment_requirements(state, player, stage_id, world, context, sw):
 def _armor_requirements(state, player, stage_id, world, difficulty):
     plan = getattr(world, "campaign_plan", {})
     stages = plan.get("sequence", []) + plan.get("master_level_stage_ids", [])
-    if difficulty >= 2 or stage_id not in stages or stages.index(stage_id) < len(stages) // 2:
+    if difficulty == 0 or stage_id not in stages or stages.index(stage_id) < len(stages) // 2:
         return []
     if state.has("Flame Belch", player) or all(
         state.has(name, player) for name in ("Super Shotgun", "Meat Hook", "Meat Hook Mastery")
