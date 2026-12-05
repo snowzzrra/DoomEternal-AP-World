@@ -1,5 +1,4 @@
 from BaseClasses import LocationProgressType, Region
-
 from Options import OptionError
 
 from .campaign import completion_event

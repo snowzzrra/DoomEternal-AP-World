@@ -6,7 +6,6 @@ from collections import Counter
 from typing import TYPE_CHECKING
 
 from BaseClasses import CollectionState, ItemClassification
-
 from Options import OptionError
 
 from .campaign import STAGE_BY_ID

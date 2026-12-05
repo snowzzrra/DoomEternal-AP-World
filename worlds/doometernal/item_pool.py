@@ -7,7 +7,6 @@ from typing import Any
 
 from BaseClasses import CollectionState, Item, ItemClassification, Location, LocationProgressType
 from Fill import FillError
-
 from Options import OptionError
 
 from .combat_rating import (

@@ -25,3 +25,7 @@ allowed-confusables = ["’"]
 # test bodies belong to the test-cleanup job
 "test_*.py" = ["E501", "I001", "Q000"]
 "bases.py" = ["Q000"]
+
+[lint.isort]
+# windows matches Options to options.py, so pin it like on linux
+known-third-party = ["Options"]

@@ -5,8 +5,8 @@ from random import Random
 from typing import ClassVar
 
 from BaseClasses import Item, ItemClassification, Location, Tutorial
-
 from Options import OptionError
+
 from worlds.AutoWorld import WebWorld, World
 
 from . import item_pool, regions, rules
