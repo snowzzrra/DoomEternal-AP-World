@@ -644,7 +644,8 @@ class RevealAPLocationsOnAutomap(Toggle):
 
 class SkipCutscenes(Toggle):
     """Skip the opening cutscenes of Hell on Earth, UAC Atlantica and The World Spear.
-    Also skip the ending cutscenes and credits of Final Sin, The Dark Lord (Davoth) and The Holt."""
+    Skip the endings and credits of Final Sin and The Dark Lord (Davoth).
+    In The Holt, Samur's death scene plays and the DLC1 campaign credits are skipped."""
 
     display_name = "Skip Cutscenes"
     default = 1
