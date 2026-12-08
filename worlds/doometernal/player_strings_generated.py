@@ -315,7 +315,7 @@ TEMPLATES = {
         "Acquire the Unmaykr requires Include Slayer Gates; choose another Goal or enable Slayer Gates."
     ),
     ("apworld.errors", "unsupported_logic_difficulty"): (
-        "Unsupported logic difficulty: {difficulty}. Supported: 0 (Relaxed), 1 (Standard), 2 (Expert)"
+        "Unsupported logic difficulty: {difficulty}. Supported: 0 (Expert), 1 (Standard), 2 (Relaxed)"
     ),
     ("apworld.errors", "upgrade_pool_does_not_fit"): (
         "DOOM Eternal upgrades do not fit the enabled checks; include more missions or checks, or reduce "

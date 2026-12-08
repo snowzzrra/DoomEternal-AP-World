@@ -327,9 +327,7 @@ class DeathLinkMode(_ExactLabelChoice):
 
 
 class EnhancedMeleeDamage(Toggle):
-    """Make normal punches deal more damage, giving you another way to fight at close range.
-
-    On: Use stronger punches. Off: Use normal punch damage."""
+    """Melee hits for 160 damage, much more than a normal punch."""
 
     display_name = "Enhanced Melee Damage"
     default = 0
@@ -427,9 +425,7 @@ class MasteryLogic(_ExactLabelChoice):
 
 
 class EasierSecretEncounters(Toggle):
-    """Give yourself 50% more time to finish Secret Encounters.
-
-    On: A 30-second encounter gives you 45 seconds. Off: Use the usual time limits."""
+    """Secret encounter timers get 50% more time (30 s -> 45 s)."""
 
     display_name = "Easier Secret Encounters"
     default = 0
@@ -488,10 +484,7 @@ class EnemyPreset(_ExactLabelChoice):
 
 
 class ProgressiveDifficulty(Toggle):
-    """Make randomized fights grow harder as you progress through the campaign.
-
-    On: Use the early settings at the start and move toward the late settings as you progress.
-    Off: Use the early settings throughout the campaign."""
+    """On: enemies grow from Early to Late Intensity as the campaign advances. Off: Early Intensity for the whole campaign."""
 
     display_name = "Progressive Difficulty"
     default = 1
@@ -688,17 +681,7 @@ _STARTING_WEAPON_OPTION_NAMES = {
 
 
 class CampaignDifficulty(_ExactLabelChoice):
-    """Choose the game's combat difficulty for your campaign.
-
-    I'm Too Young to Die: The easiest fights, with more room for mistakes.
-    Hurt Me Plenty: A moderate challenge.
-    Ultra-Violence: Tough fights that reward good weapon use and movement.
-    Nightmare: Aggressive enemies and punishing damage.
-    Ultra-Nightmare: Nightmare combat. Only a death without Extra Life or Saving Throw
-    restarts the current mission from the beginning through Mission Select. Quitting or
-    crashing resumes the last checkpoint. Inventory follows the game's Mission Select
-    behavior. Received items are not delivered again. Sent checks stay sent. Differs from
-    vanilla Ultra-Nightmare. Requires a runtime with Ultra-Nightmare support."""
+    """The game's difficulty (affects enemy aggression and damage dealt to you), locked for the whole room. Ultra-Nightmare: dying restarts the level from the start."""
 
     display_name = "Campaign Difficulty"
     option_im_too_young_to_die = 0
@@ -709,12 +692,22 @@ class CampaignDifficulty(_ExactLabelChoice):
     default = 2
 
     labels: ClassVar[dict[int, str]] = {
-        option_im_too_young_to_die: "Im Too Young To Die",
+        option_im_too_young_to_die: "I'm Too Young to Die",
         option_hurt_me_plenty: "Hurt Me Plenty",
-        option_ultra_violence: "Ultra Violence",
+        option_ultra_violence: "Ultra-Violence",
         option_nightmare: "Nightmare",
         option_ultra_nightmare: "Ultra-Nightmare",
     }
+
+    @classmethod
+    def from_text(cls, text: str):
+        legacy_value = {
+            "im too young to die": cls.option_im_too_young_to_die,
+            "ultra violence": cls.option_ultra_violence,
+        }.get(text.strip().casefold())
+        if legacy_value is not None:
+            return cls(legacy_value)
+        return super().from_text(text)
 
 
 class ResourceProfile(_ExactLabelChoice):
@@ -927,12 +920,7 @@ class TrapWeights(_BoundedItemDict):
 
 
 class MasteryRequirements(_ExactLabelChoice):
-    """Choose how many times you need to repeat an action to finish a weapon mastery challenge.
-
-    Original: Use the game's usual targets.
-    Half: Require half as many repetitions, rounded up.
-    Quarter: Require a quarter as many repetitions, rounded up.
-    Every challenge requires at least one repetition."""
+    """How many repetitions each weapon mastery challenge needs."""
 
     display_name = "Mastery Requirements"
     option_original = 0
@@ -943,11 +931,7 @@ class MasteryRequirements(_ExactLabelChoice):
 
 
 class LogicDifficulty(_ExactLabelChoice):
-    """Choose how much equipment Archipelago expects you to have before a fight.
-
-    Relaxed: Wait for a stronger set of weapons and upgrades before expecting you to clear a fight.
-    Standard: Expect a balanced set of weapons and upgrades.
-    Expert: Let you attempt fights with less equipment."""
+    """How prepared the randomizer expects you to be before harder levels. Relaxed: more weapons and upgrades are needed for harder levels to be in logic. Standard: balanced. Expert: you only need the bare minimum."""
 
     display_name = "Logic Difficulty"
     # the value orders how little equipment logic expects; expert expects the least
