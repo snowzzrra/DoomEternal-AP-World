@@ -443,16 +443,19 @@ class EnemyRandomizer(Toggle):
 class EnemyPreset(_ExactLabelChoice):
     """Choose a starting setup for enemy randomization. You can adjust its settings afterward.
 
-    UAC Patrol: Gentler fights with more weak enemies.
-    Sentinel Training: Light combat with a gradual increase in difficulty.
-    Slayer's Path: A balanced mix that gets tougher as you progress.
-    Hell's Vanguard: Harder fights with more heavy enemies.
-    Icon of Wrath: Very hard fights with strong enemies and more special enemies together.
-    Gore Nest: Swarms of weaker enemies.
-    Gladiator's Gauntlet: Smaller groups of tougher enemies.
-    Cultist Chaos: A wide mix of enemy types and stats.
-    Oops! All Imps: Replace enemies with large groups of Imps.
-    Piñata Party: Favor Maykr Drones, Lost Souls and Buff Totems.
+    Weak: soldiers, zombies, Imps, Gargoyles, Lost Souls, Maykr Drones. Heavy: Cacodemons, Hell Knights, Revenants, Mancubi and similar. Super-heavy: Barons, Tyrants, Doom Hunters, Marauders, Arch-viles. Special: Marauders, Arch-viles and Spirits.
+    The first five presets change from the start to the end of the campaign with Progressive Difficulty on. They add no special enemies at the start, and later at most one at a time unless stated.
+
+    UAC Patrol: 92% weak enemies at the start, 78% at the end, almost no super-heavies. Normal enemy stats.
+    Sentinel Training: 86% weak at the start; 65% at the end, with 3% super-heavies. Normal enemy stats.
+    Slayer's Path: 80% weak at the start; at the end 53% weak, 38% heavy and 7% super-heavy. Normal enemy stats.
+    Hell's Vanguard: 72% weak at the start; at the end 39% weak, 45% heavy and 12% super-heavy. Up to 2 special enemies at a time. Late enemies get up to +25% health, +15% damage and +10% speed.
+    Icon of Wrath: 65% weak at the start; at the end 28% weak, 50% heavy and 16% super-heavy. Up to 3 special enemies at a time. Late enemies get up to +35% health, +20% damage and +10% speed.
+    Gore Nest: Mostly weak enemies, 80% more of them in each fight and more active at a time. Health 65-145% and damage 75-125% of normal. Up to 2 special enemies at a time, 4 late.
+    Gladiator's Gauntlet: Mostly heavy and super-heavy enemies, fewer active at a time. Health 90-190% and damage 90-125% of normal. Up to 2 special enemies at a time, 4 late.
+    Cultist Chaos: Every enemy type equally likely, 15% more enemies. Health 60-210% and damage 65-125% of normal. Up to 3 special enemies at a time, 6 late.
+    Oops! All Imps: Only Imps (10% Stone Imps with the DLC), five times as many enemies. No added special enemies.
+    Piñata Party: 80% Maykr Drones and 15% Blood Maykrs (with the DLC); all other enemies share the last 5%. 35% more enemies.
     Custom: Use your own enemy settings."""
 
     display_name = "Enemy Preset"
